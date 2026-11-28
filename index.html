@@ -1,0 +1,1248 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Esnaf Defteri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: tek sütun uygulama. Üstte özet bandı, altında sekmeler. Stok satırları raf etiketi mantığında: ürün, stok, alış, sarı fiyat etiketi, kâr. */
+:root{
+  --bg:#F1F3F8; --surface:#FFFFFF; --surface-2:#E8ECF4; --line:#D3D9E5;
+  --fg:#111A2C; --muted:#586376;
+  --accent:#FFD21F; --on-accent:#1B1500;
+  --good:#0B7A43; --good-bg:#DCF2E5;
+  --warn:#9A4700; --warn-bg:#FFE8CF;
+  --bad:#B3261E; --bad-bg:#FBDDDA;
+  --focus:#2457D6;
+  --toast-bg:#111A2C; --toast-fg:#F1F3F8; --toast-link:#FFD21F;
+  --f-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1320; --surface:#151D2E; --surface-2:#1C2639; --line:#2A3650;
+    --fg:#E8ECF5; --muted:#9AA6BB;
+    --accent:#FFD21F; --on-accent:#1B1500;
+    --good:#4FD58C; --good-bg:#12331F;
+    --warn:#FFB066; --warn-bg:#3A2410;
+    --bad:#FF8F85; --bad-bg:#3D1916;
+    --focus:#8FB0FF;
+    --toast-bg:#E8ECF5; --toast-fg:#0D1320; --toast-link:#1D4FC2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1320; --surface:#151D2E; --surface-2:#1C2639; --line:#2A3650;
+  --fg:#E8ECF5; --muted:#9AA6BB;
+  --accent:#FFD21F; --on-accent:#1B1500;
+  --good:#4FD58C; --good-bg:#12331F;
+  --warn:#FFB066; --warn-bg:#3A2410;
+  --bad:#FF8F85; --bad-bg:#3D1916;
+  --focus:#8FB0FF;
+  --toast-bg:#E8ECF5; --toast-fg:#0D1320; --toast-link:#1D4FC2;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background:var(--bg); color:var(--fg);
+  font:15px/1.5 var(--f-body);
+  padding-block:20px 110px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1040px;margin-inline:auto;display:flex;flex-direction:column;gap:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:17px}
+p{margin:0}
+small{font-size:12.5px;color:var(--muted)}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top .sub{color:var(--muted);margin-top:4px}
+.today{font-size:13px;color:var(--muted);font-weight:500}
+.topright{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hrow{display:grid;grid-template-columns:minmax(90px,1.2fr) repeat(3,minmax(70px,1fr));gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.hrow:first-child{border-top:0}
+.hrow .hd small{display:block}
+.hrow .num{text-align:right}
+@media (max-width:760px){.hrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hrow .hd{grid-column:1/-1}}
+
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+
+.band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font:700 24px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+@media (max-width:760px){.band{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:600 15px var(--f-body);color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--fg)}
+
+.btn{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.ghost{background:transparent}
+.btn.danger{background:var(--bad);color:#fff;border-color:transparent}
+.btn.small{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-height:40px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:96px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13px;color:var(--muted)}
+.msg{font-size:13.5px;min-height:1.2em}
+.msg.bad,.preview.bad{color:var(--bad)}
+.msg.good{color:var(--good)}
+.preview{font-size:14px;color:var(--muted);min-height:1.4em}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px;gap:12px;margin-bottom:12px}
+@media (max-width:760px){.toolbar{grid-template-columns:minmax(0,1fr)}}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rowhead,.row{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(150px,1.3fr) 88px 108px minmax(120px,1fr) 170px;gap:8px 16px;align-items:center;padding:12px 16px}
+.rowhead{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:var(--surface-2)}
+.row{border-top:1px solid var(--line)}
+.rowhead + .row{border-top:0}
+.row > *{min-width:0}
+.c-name{display:flex;flex-direction:column}
+.c-name strong{font-weight:600}
+.cat{font-size:12.5px;color:var(--muted)}
+.c-stock{display:flex;flex-direction:column;gap:5px}
+.stockline{display:flex;align-items:center;gap:10px}
+.big{font-size:22px;font-weight:700;line-height:1}
+.meter{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good)}
+.st-warn .meter i{background:var(--warn)}
+.st-bad .meter i{background:var(--bad)}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.muted{background:var(--surface-2);color:var(--muted)}
+.estnote{display:block;font-size:12px;color:var(--warn);margin-top:2px}
+.tag{display:inline-block;background:var(--accent);color:var(--on-accent);font:700 14px var(--f-display);font-variant-numeric:tabular-nums;padding:3px 10px 3px 15px;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%)}
+.c-profit{display:flex;flex-direction:column}
+.t-good{color:var(--good)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)}
+.c-profit b{font-size:15px}
+.c-actions{display:flex;gap:8px;justify-content:flex-end}
+.edit{grid-column:1/-1;background:var(--surface-2);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.segbtn{font:600 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px}
+.segbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.edit-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm{font-size:14px;font-weight:600}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+@media (max-width:760px){
+  .rowhead{display:none}
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"name name" "stock stock" "cost price" "profit profit" "actions actions" "edit edit"}
+  .c-name{grid-area:name}.c-stock{grid-area:stock}.c-cost{grid-area:cost}.c-price{grid-area:price}.c-profit{grid-area:profit}.c-actions{grid-area:actions}.edit{grid-area:edit}
+  [data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+  .c-actions .btn{flex:1}
+}
+
+.bar{display:grid;grid-template-columns:minmax(80px,34%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bar .bn{overflow-wrap:anywhere}
+.track{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--good);border-radius:5px}
+.lrow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lrow:first-child{border-top:0}
+.lt{color:var(--muted);width:44px}
+.ln{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.la{min-width:84px;text-align:right}
+.lp{min-width:84px;text-align:right}
+
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:var(--surface-2)}
+.drop:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.drop img{max-height:220px;max-width:100%;border-radius:8px;object-fit:contain}
+.radios{display:flex;gap:8px;flex-wrap:wrap;border:0;padding:0;margin:0}
+.radios label{cursor:pointer}
+.radios input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.radios span{display:inline-block;font:600 13px var(--f-body);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);background:var(--surface)}
+.radios input:checked + span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.radios input:focus-visible + span{outline:2px solid var(--focus);outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.partial{font-size:14px;color:var(--muted);min-height:1.3em;font-style:italic}
+
+.rrow{display:grid;grid-template-columns:minmax(120px,1.2fr) 130px minmax(140px,1.4fr) 80px 96px 96px;gap:8px 12px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.saleinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.rrow:first-child{border-top:0}
+.r-ai{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.r-ctx{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.r-ctx.bad{color:var(--bad)}
+.r-static{font-size:14px;font-weight:600;min-height:40px;display:flex;align-items:center}
+@media (max-width:760px){
+  .rrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .r-ai{grid-column:1/-1}
+}
+.reslist{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.reslist.bad{color:var(--bad)}
+
+.foot{font-size:12.5px;color:var(--muted)}
+.toastbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toast{pointer-events:auto;background:var(--toast-bg);color:var(--toast-fg);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:540px;font-size:14px}
+.toast button{background:none;border:0;color:var(--toast-link);font:700 14px var(--f-body);cursor:pointer;padding:4px 2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Esnaf Defteri</h1>
+      <p class="sub">Stok, satış ve kâr tek ekranda.</p>
+    </div>
+    <div class="topright">
+      <div class="today" id="today"></div>
+      <button class="btn" type="button" id="btn-close-day">Gün sonu yap</button>
+    </div>
+  </header>
+  <div class="banner" id="close-banner" hidden></div>
+
+  <div class="banner" id="sample-banner" hidden>
+    <span>Listedeki ürünler örnektir. Kendi ürünlerinle başlamadan önce örnekleri silebilirsin.</span>
+    <button class="btn small" type="button" id="btn-clear-sample">Örnekleri sil</button>
+  </div>
+
+  <section class="band" id="summary" aria-label="Günün özeti"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Bölümler">
+    <button type="button" role="tab" id="tab-stok" data-tab="stok" aria-selected="true" aria-controls="panel-stok">Stok</button>
+    <button type="button" role="tab" id="tab-satis" data-tab="satis" aria-selected="false" aria-controls="panel-satis">Satış</button>
+    <button type="button" role="tab" id="tab-ekle" data-tab="ekle" aria-selected="false" aria-controls="panel-ekle">Ürün ekle</button>
+    <button type="button" role="tab" id="tab-ai" data-tab="ai" aria-selected="false" aria-controls="panel-ai">Fotoğraf ve ses</button>
+  </nav>
+
+  <section role="tabpanel" id="panel-stok" aria-labelledby="tab-stok">
+    <div class="actions" style="margin-bottom:12px">
+      <button class="btn" type="button" id="btn-randstock">Demo için rastgele stok ver</button>
+      <small id="rand-hint">Tüm ürünlere rastgele stok yazar. Sunum için.</small>
+    </div>
+    <div class="banner" id="catalog-bar" style="margin-bottom:12px" hidden>
+      <span><b>Hazır ürün listesi.</b> Çikolata, gofret, bisküvi, cips, kuruyemiş, şeker, sakız ve soğuk içecek, markalarıyla. Sigara, alkol ve enerji içeceği yok. Fiyatlar tahmindir, kendi fiyatına göre düzelt. Stok sayılana kadar "Sayılmadı" görünür.</span>
+      <button class="btn primary" type="button" id="btn-catalog">Listeyi ekle</button>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label class="sr" for="q">Ürün ara</label><input id="q" type="search" placeholder="Ürün ara" autocomplete="off"></div>
+      <div class="field"><label class="sr" for="catf">Kategori</label><select id="catf"><option value="">Tüm kategoriler</option></select></div>
+      <div class="field"><label class="sr" for="sort">Sırala</label>
+        <select id="sort">
+          <option value="name">Ada göre</option>
+          <option value="low">Önce azalanlar</option>
+          <option value="margin">Kâr oranı (yüksekten)</option>
+          <option value="profit">Birim kâr (yüksekten)</option>
+        </select>
+      </div>
+    </div>
+    <div class="list" id="stock-list"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-satis" aria-labelledby="tab-satis" hidden>
+    <div class="grid2">
+      <form class="card" id="sale-form" novalidate>
+        <h2>Satış kaydet</h2>
+        <div class="field"><label for="s-product">Ürün</label><select id="s-product"></select></div>
+        <div class="field"><label for="s-qty">Adet</label><input id="s-qty" inputmode="numeric" value="1" autocomplete="off"></div>
+        <p class="preview" id="s-preview" aria-live="polite"></p>
+        <div class="actions"><button class="btn primary" type="submit">Satışı kaydet</button></div>
+        <p class="msg" id="s-msg" role="status"></p>
+      </form>
+      <div class="card">
+        <h2>Bugün en çok kazandıranlar</h2>
+        <div id="profit-bars"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Bugünkü satışlar</h2>
+      <div id="sales-log"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Geçmiş günler</h2>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-ekle" aria-labelledby="tab-ekle" hidden>
+    <div class="grid2">
+      <form class="card" id="add-form" novalidate>
+        <h2>Yeni ürün ekle</h2>
+        <div class="field"><label for="f-name">Ürün adı</label><input id="f-name" list="names" autocomplete="off" placeholder="Örn. Süt 1 L"><datalist id="names"></datalist></div>
+        <div class="field"><label for="f-cat">Kategori</label><select id="f-cat"></select></div>
+        <div class="two">
+          <div class="field"><label for="f-cost">Alış fiyatı (₺)</label><input id="f-cost" inputmode="decimal" placeholder="36,50" autocomplete="off"></div>
+          <div class="field"><label for="f-price">Satış fiyatı (₺)</label><input id="f-price" inputmode="decimal" placeholder="44" autocomplete="off"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="f-qty">Stok (adet)</label><input id="f-qty" inputmode="numeric" placeholder="12" autocomplete="off"></div>
+          <div class="field"><label for="f-min">Kritik seviye</label><input id="f-min" inputmode="numeric" placeholder="5" autocomplete="off"></div>
+        </div>
+        <p class="preview" id="f-preview" aria-live="polite"></p>
+        <div class="actions"><button class="btn primary" type="submit">Ürünü ekle</button></div>
+        <p class="msg" id="f-msg" role="status"></p>
+      </form>
+      <div class="card">
+        <h2>Nasıl hesaplanıyor?</h2>
+        <p>Kâr oranı maliyet üzerinden bulunur: (satış − alış) ÷ alış.</p>
+        <p>Aynı ürünü farklı alış fiyatıyla tekrar eklersen eski ve yeni fiyatın ağırlıklı ortalaması maliyet olur.</p>
+        <p>Kritik seviye, stok kaç adede inince uyarı görmek istediğini belirler.</p>
+        <p class="hint">Sigara gibi alış ile satış fiyatı birbirine yakın ürünlerde ciro yüksek görünür ama cebe kalan kâr azdır. Stok sekmesinde bunlar "düşük kâr" diye işaretlenir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden>
+    <div class="banner" id="ai-banner" style="margin-bottom:16px">Yapay zekâ bağlanıyor…</div>
+    <section class="card" id="review" style="margin-bottom:16px" hidden>
+      <h2 id="review-title">Önizleme</h2>
+      <p class="hint" id="review-hint">Satırları kontrol et, sonra "Onayla ve uygula"ya bas. Onaylamadan stoğa hiçbir şey işlenmez.</p>
+      <div id="review-rows"></div>
+      <div class="actions" id="review-actions">
+        <button class="btn primary" type="button" id="btn-apply">Onayla ve uygula</button>
+        <button class="btn ghost" type="button" id="btn-discard">Vazgeç</button>
+      </div>
+    </section>
+    <div class="grid2">
+      <section class="card">
+        <h2>Fotoğraftan</h2>
+        <fieldset class="radios">
+          <legend class="sr">Fotoğraf türü</legend>
+          <label><input type="radio" name="aimode" value="shelf" checked><span>Raf sayımı</span></label>
+          <label><input type="radio" name="aimode" value="invoice"><span>Fatura okuma</span></label>
+        </fieldset>
+        <p class="hint" id="mode-hint">Raftaki ürünler sayılır ve stokla karşılaştırılır.</p>
+        <label class="drop" id="drop" for="photo">
+          <input class="sr" id="photo" type="file" accept="image/*">
+          <img id="photo-prev" alt="Seçilen fotoğrafın önizlemesi" hidden>
+          <span id="drop-text">Fotoğrafı buraya bırak ya da seç</span>
+          <small>Telefonda kamera açılır</small>
+        </label>
+        <input class="sr" id="photo2" type="file" accept="image/*" capture="environment" tabindex="-1">
+        <div class="actions">
+          <button class="btn" type="button" id="btn-pick" disabled>Fotoğraf seç</button>
+          <button class="btn" type="button" id="btn-cam" disabled>Kamerayla çek</button>
+          <button class="btn primary" type="button" id="btn-photo" disabled>Analiz et</button>
+          <button class="btn" type="button" id="btn-stop" hidden>Durdur</button>
+        </div>
+        <p class="msg" id="photo-status" role="status"></p>
+      </section>
+      <section class="card">
+        <h2>Yazarak ya da sesle</h2>
+        <div class="field">
+          <label class="sr" for="note">Not</label>
+          <textarea id="note" placeholder="Örn: 2 sigara, 1 cips satıldı. 12 süt geldi, alışı 36 TL."></textarea>
+        </div>
+        <p class="partial" id="partial" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="btn-mic" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span id="mic-label">Sesle söyle</span>
+          </button>
+          <button class="btn primary" type="button" id="btn-note" disabled>Anla ve önizle</button>
+        </div>
+        <p class="msg" id="note-status" role="status"></p>
+      </section>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot">Veriler bu tarayıcıda saklanır. Yapay zekâ çıktıları tahmindir, uygulamadan önce kontrol edin.</footer>
+</div>
+<div class="toastbar" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='esnaf-defteri-v1';
+var CATS=['Çikolata','Gofret ve bisküvi','Cips','Kuruyemiş','Şeker ve sakız','Soğuk içecek','Atıştırmalık','Süt ürünü','Bakliyat','İçecek','Temizlik','Diğer'];
+var BANNED_CATS=['Bira','Rakı','Votka','Viski','Cin','Rom ve tekila','Likör ve aperitif','Konyak ve brendi','Şarap ve köpüklü'];
+var BANNED_NAMES=['sigara (paket)','red bull 250 ml','monster 500 ml','burn 250 ml','buz torbası 2 kg','tokai çakmak','bic çakmak','kibrit','schweppes tonik 250 ml'];
+var purgedCount=0;
+var CATALOG=[["Çikolata","Snickers 50 g",40],["Çikolata","Mars 51 g",40],["Çikolata","Twix 50 g",40],["Çikolata","Bounty 57 g",40],["Çikolata","KitKat 4 Fingers 41,5 g",40],["Çikolata","KitKat Chunky 40 g",40],["Çikolata","Kinder Bueno 43 g",55],["Çikolata","Kinder Joy 20 g",55],["Çikolata","Kinder Çikolata T4 50 g",40],["Çikolata","M&M's Fıstıklı 45 g",45],["Çikolata","Milka Alpine Milk 80 g",85],["Çikolata","Milka Oreo 100 g",90],["Çikolata","Toblerone 100 g",120],["Çikolata","Lindt Excellence 100 g",160],["Çikolata","Ferrero Rocher T3",90],["Çikolata","Raffaello T3",90],["Çikolata","Nestlé Damak Antep Fıstıklı 60 g",45],["Çikolata","Ülker Sütlü Çikolata Tablet 60 g",45],["Çikolata","Ülker Bitter Çikolata Tablet 60 g",45],["Çikolata","Ülker Fındıklı Çikolata Tablet 60 g",45],["Çikolata","Şölen Sütlü Tablet 60 g",40],["Çikolata","Şölen Bitter Tablet 60 g",40],["Çikolata","Şölen Antep Fıstıklı Tablet 60 g",45],["Çikolata","Nutella 350 g",190],["Çikolata","Ülker Çokokrem 400 g",150],["Gofret ve bisküvi","Ülker Çikolatalı Gofret 36 g",25],["Gofret ve bisküvi","Ülker Albeni 40 g",25],["Gofret ve bisküvi","Ülker Metro 36 g",28],["Gofret ve bisküvi","Ülker Halley 36 g",22],["Gofret ve bisküvi","Ülker Hanımeller 55 g",25],["Gofret ve bisküvi","Ülker Biskrem 80 g",25],["Gofret ve bisküvi","Ülker Biscolata Pia 28 g",28],["Gofret ve bisküvi","Ülker Rulokat 25 g",25],["Gofret ve bisküvi","Ülker Dankek 25 g",25],["Gofret ve bisküvi","Eti Browni 35 g",25],["Gofret ve bisküvi","Eti Cin 30 g",20],["Gofret ve bisküvi","Eti Crax 50 g",20],["Gofret ve bisküvi","Eti Karam 20 g",20],["Gofret ve bisküvi","Eti Topkek 25 g",25],["Gofret ve bisküvi","Eti Benimo 20 g",20],["Gofret ve bisküvi","Eti Petibör 60 g",25],["Gofret ve bisküvi","Eti Burçak 40 g",25],["Gofret ve bisküvi","Eti Form 40 g",25],["Gofret ve bisküvi","Eti Canga 25 g",25],["Gofret ve bisküvi","Eti Negro 25 g",25],["Gofret ve bisküvi","Eti Tutku 25 g",25],["Gofret ve bisküvi","Oreo Original 50 g",50],["Cips","Lay's Klasik Süper Boy",75],["Cips","Lay's Baharatlı Süper Boy",75],["Cips","Lay's Ekşi Krema ve Soğan Süper Boy",75],["Cips","Doritos Taco Süper Boy",75],["Cips","Ruffles Originals Süper Boy",75],["Cips","Ruffles Cheddar ve Soğan Süper Boy",75],["Cips","Cheetos Peynirli Süper Boy",70],["Cips","Cheetos Ketçaplı Süper Boy",70],["Cips","Pringles Original 165 g",130],["Cips","Pringles Sour Cream ve Onion 165 g",130],["Cips","Pringles Hot ve Spicy 165 g",130],["Cips","Taffel Klasik Süper Boy",70],["Cips","Taffel Baharatlı Süper Boy",70],["Kuruyemiş","Tadım Tuzlu Fıstık 150 g",75],["Kuruyemiş","Tadım Karışık Kuruyemiş 200 g",120],["Kuruyemiş","Tadım Kaju 100 g",110],["Kuruyemiş","Tadım Fındık İçi 100 g",90],["Kuruyemiş","Tadım Çiğ Badem 100 g",100],["Kuruyemiş","Tadım Ay Çekirdeği 200 g",60],["Şeker ve sakız","Haribo Altın Ayıcık 80 g",60],["Şeker ve sakız","Skittles Fruits 38 g",35],["Şeker ve sakız","Mentos Meyve Rulo 38 g",30],["Şeker ve sakız","Mentos Nane Rulo 38 g",30],["Şeker ve sakız","Chupa Chups 12 g",12],["Şeker ve sakız","Orbit Beyaz Sakız 14 g",30],["Şeker ve sakız","Orbit Spearmint Sakız 14 g",30],["Şeker ve sakız","Trident Nane Sakız",30],["Şeker ve sakız","Falım Sakız",25],["Şeker ve sakız","Ülker Bonibon 17 g",20],["Şeker ve sakız","Fruittella 41 g",30],["Soğuk içecek","Coca-Cola 1 L",55],["Soğuk içecek","Coca-Cola Zero 1 L",55],["Soğuk içecek","Fanta 1 L",55],["Soğuk içecek","Sprite 1 L",55],["Soğuk içecek","Pepsi 1 L",50],["Soğuk içecek","7UP 1 L",50],["Soğuk içecek","Cola Turka 1 L",50],["Soğuk içecek","Uludağ Gazoz 250 ml",20],["Soğuk içecek","Sarıkız Soda 200 ml",25],["Soğuk içecek","Beypazarı Soda 200 ml",20],["Soğuk içecek","Lipton Ice Tea 330 ml",35],["Soğuk içecek","Fuse Tea 330 ml",35],["Soğuk içecek","Cappy Meyve Suyu 200 ml",20],["Soğuk içecek","Cappy Meyve Suyu 1 L",55],["Soğuk içecek","Su 0,5 L",10],["Soğuk içecek","Su 1,5 L",22],["Süt ürünü","Sütaş Ayran 250 ml",18],["Süt ürünü","Pınar Çikolatalı Süt 180 ml",22],["Süt ürünü","Danone Meyveli Yoğurt 150 g",25]];
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var uid=function(){return Math.random().toString(36).slice(2,9);};
+var money=function(n){return (isFinite(n)?n:0).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});};
+var pctf=function(n){return '%'+n.toLocaleString('tr-TR',{maximumFractionDigits:1});};
+var r2=function(n){return Math.round(n*100)/100;};
+var inp=function(n){return String(n).replace('.',',');};
+function num(s){
+  if(typeof s==='number') return isFinite(s)?s:NaN;
+  var t=String(s==null?'':s).trim().replace(/\s/g,'').replace(',','.');
+  if(!t||!/^\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+function int(s){
+  if(typeof s==='number') return Number.isInteger(s)?s:NaN;
+  var t=String(s==null?'':s).trim();
+  return /^\d+$/.test(t)?parseInt(t,10):NaN;
+}
+var MAPTR={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u'};
+function norm(s){
+  return String(s||'').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,function(m){return MAPTR[m];}).replace(/[^a-z0-9]+/g,' ').trim();
+}
+function startOfToday(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+
+/* ---------- veri ---------- */
+function seed(){
+  var P=function(name,cat,cost,price,stock,min){return {id:uid(),name:name,cat:cat,cost:cost,price:price,stock:stock,min:min};};
+  var products=[
+    P('Tadım Tuzlu Fıstık 150 g','Kuruyemiş',64,75,40,10),
+    P('Çikolata (gofretli)','Atıştırmalık',18,25,36,12),
+    P('Cips büyük boy','Atıştırmalık',32,45,18,8),
+    P('Makarna 500 g','Bakliyat',22,30,9,10),
+    P('Süt 1 L','Süt ürünü',36,44,14,12),
+    P('Kola 2,5 L','İçecek',62,80,0,6)
+  ];
+  var now=Date.now(), s0=startOfToday();
+  var S=function(i,qty,minAgo){var p=products[i];return {id:uid(),t:Math.max(s0+60000,now-minAgo*60000),pid:p.id,name:p.name,qty:qty,price:p.price,cost:p.cost};};
+  var sales=[S(0,3,22),S(1,2,55),S(4,2,95),S(2,1,140),S(3,2,185),S(5,3,230),S(0,2,300),S(1,4,360)];
+  return {products:products,sales:sales,history:[],sample:true};
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var d=JSON.parse(raw);if(d&&Array.isArray(d.products)&&Array.isArray(d.sales)){
+        if(!Array.isArray(d.history)) d.history=[];
+        var b0=d.products.length;
+        d.products=d.products.filter(function(p){return BANNED_CATS.indexOf(p.cat)<0&&BANNED_NAMES.indexOf(String(p.name).toLocaleLowerCase('tr-TR'))<0;});
+        purgedCount=b0-d.products.length;
+        return d;
+      }}
+  }catch(_){}
+  return seed();
+}
+var storageOk=true;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;}catch(_){storageOk=false;}
+  $('foot').textContent=storageOk
+    ? 'Veriler bu tarayıcıda saklanır. Yapay zekâ çıktıları tahmindir, uygulamadan önce kontrol edin.'
+    : 'Bu görünümde veriler kaydedilemiyor, sayfayı kapatınca silinir. Yapay zekâ çıktıları tahmindir, uygulamadan önce kontrol edin.';
+}
+var state=load();
+var ui={tab:'stok',open:null,mode:'in',confirmDel:null,confirmClear:false};
+
+var find=function(id){return state.products.find(function(p){return p.id===id;});};
+function findByName(name){
+  var n=norm(name); if(!n) return null;
+  var ps=state.products, i;
+  for(i=0;i<ps.length;i++) if(norm(ps[i].name)===n) return ps[i];
+  for(i=0;i<ps.length;i++){var m=norm(ps[i].name); if(m.indexOf(n)>=0||n.indexOf(m)>=0) return ps[i];}
+  return null;
+}
+function findExact(name){
+  var n=norm(name); if(!n) return null;
+  return state.products.find(function(p){return norm(p.name)===n;})||null;
+}
+var markup=function(p){return p.cost>0?(p.price-p.cost)/p.cost*100:null;};
+function status(p){
+  if(p.uncounted&&p.stock<=0) return {k:'muted',t:'Sayılmadı'};
+  if(p.stock<=0) return {k:'bad',t:'Bitti'};
+  if(p.stock<=p.min) return {k:'warn',t:'Azalıyor'};
+  return {k:'good',t:'Yeterli'};
+}
+
+/* ---------- işlemler ---------- */
+function restock(p,q,c){
+  var before=p.stock;
+  p.uncounted=false;
+  p.cost=before>0?r2((before*p.cost+q*c)/(before+q)):r2(c);
+  p.stock=before+q;
+  return before;
+}
+function sell(id,qty){
+  var p=find(id);
+  if(!p) return {ok:false,err:'Ürün bulunamadı.'};
+  if(!(qty>=1)) return {ok:false,err:'Adet 1 veya daha büyük olmalı.'};
+  if(qty>p.stock) return {ok:false,err:'Stokta '+p.stock+' adet var.'};
+  p.stock-=qty;
+  var s={id:uid(),t:Date.now(),pid:p.id,name:p.name,qty:qty,price:p.price,cost:p.cost};
+  state.sales.push(s);
+  return {ok:true,sale:s,p:p};
+}
+function undoSale(id){
+  var i=state.sales.findIndex(function(s){return s.id===id;});
+  if(i<0) return;
+  var s=state.sales[i], p=find(s.pid);
+  if(p) p.stock+=s.qty;
+  state.sales.splice(i,1);
+  commit();
+  toast('Satış geri alındı.');
+}
+function commit(){save();renderAll();}
+function setMsg(el,text,kind){el.textContent=text;el.className=(el.className.indexOf('preview')>=0?'preview':'msg')+(kind?' '+kind:'');}
+
+var toastT;
+function toast(msg,opt){
+  opt=opt||{};
+  var bar=$('toast'); bar.innerHTML='';
+  var box=document.createElement('div'); box.className='toast';
+  var sp=document.createElement('span'); sp.textContent=msg; box.appendChild(sp);
+  if(opt.undo){
+    var b=document.createElement('button'); b.type='button'; b.textContent='Geri al';
+    b.addEventListener('click',function(){undoSale(opt.undo);});
+    box.appendChild(b);
+  }
+  bar.appendChild(box);
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){bar.innerHTML='';},opt.undo?6000:3800);
+}
+
+/* ---------- hesaplar ---------- */
+function dayStart(){return state.dayStart||startOfToday();}
+function dayStats(since){
+  var rev=0,cost=0,units=0,by={};
+  state.sales.forEach(function(x){
+    if(x.t<since) return;
+    rev+=x.price*x.qty;cost+=x.cost*x.qty;units+=x.qty;
+    by[x.name]=(by[x.name]||0)+(x.price-x.cost)*x.qty;
+  });
+  var top=null;Object.keys(by).forEach(function(n){if(top===null||by[n]>by[top]) top=n;});
+  return {rev:rev,cost:cost,profit:rev-cost,units:units,top:top};
+}
+function todayStats(){
+  var s0=dayStart(), rev=0, cost=0, units=0;
+  state.sales.forEach(function(s){if(s.t>=s0){rev+=s.price*s.qty;cost+=s.cost*s.qty;units+=s.qty;}});
+  return {rev:rev,cost:cost,profit:rev-cost,units:units};
+}
+
+/* ---------- çizim ---------- */
+function renderSummary(){
+  var t=todayStats();
+  var inv=0,pot=0;
+  state.products.forEach(function(p){inv+=p.stock*p.cost;pot+=p.stock*(p.price-p.cost);});
+  var low=state.products.filter(function(p){return !p.uncounted&&p.stock<=p.min;});
+  var names=low.slice(0,2).map(function(p){return esc(p.name);}).join(', ')+(low.length>2?' +'+(low.length-2):'');
+  $('summary').innerHTML=
+    '<div class="stat"><span class="k">Bugünkü ciro</span><strong class="v">'+money(t.rev)+'</strong><span class="s">'+t.units+' adet satıldı</span></div>'+
+    '<div class="stat"><span class="k">Bugünkü kâr</span><strong class="v '+(t.profit<0?'neg':'pos')+'">'+money(t.profit)+'</strong><span class="s">'+(t.cost>0?'kâr oranı '+pctf(t.profit/t.cost*100):'henüz satış yok')+'</span></div>'+
+    '<div class="stat"><span class="k">Raftaki mal</span><strong class="v">'+money(inv)+'</strong><span class="s">alış değeri, satılırsa '+money(pot)+' kâr</span></div>'+
+    '<div class="stat"><span class="k">Dikkat</span><strong class="v '+(low.length?'neg':'')+'">'+low.length+' ürün</strong><span class="s">'+(low.length?names:'hepsi yeterli')+'</span></div>';
+}
+
+function editHtml(p){
+  var m=ui.mode, id=p.id;
+  var tabs=[['in','Mal girişi'],['count','Sayım'],['price','Fiyat']].map(function(x){
+    return '<button type="button" class="segbtn" data-act="mode" data-id="'+id+'" data-mode="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>';
+  }).join('');
+  var f='';
+  if(m==='in') f='<div class="two"><div class="field"><label for="e-qty">Gelen adet</label><input id="e-qty" inputmode="numeric" placeholder="12" autocomplete="off"></div><div class="field"><label for="e-cost">Birim alış fiyatı (₺)</label><input id="e-cost" inputmode="decimal" value="'+inp(p.cost)+'" autocomplete="off"></div></div><div class="saleinfo"><span>Satış fiyatı</span><span class="tag">'+money(p.price)+'</span><small>Burada değişmez. Değiştirmek için "Fiyat" sekmesini kullan.</small></div><p class="preview" id="e-preview" aria-live="polite"></p><p class="hint">Eski ve yeni alış fiyatının ağırlıklı ortalaması maliyet olarak kullanılır.</p>';
+  if(m==='count') f='<div class="field"><label for="e-count">Sayılan adet</label><input id="e-count" inputmode="numeric" value="'+p.stock+'" autocomplete="off"></div><p class="hint">Raftaki gerçek sayıyı yaz. Fark, stoktaki kayıt ile arasındaki eksik ya da fazlalıktır.</p>';
+  if(m==='price') f='<div class="two"><div class="field"><label for="e-cost">Alış fiyatı (₺)</label><input id="e-cost" inputmode="decimal" value="'+inp(p.cost)+'" autocomplete="off"></div><div class="field"><label for="e-price">Satış fiyatı (₺)</label><input id="e-price" inputmode="decimal" value="'+inp(p.price)+'" autocomplete="off"></div></div><div class="field"><label for="e-min">Kritik seviye</label><input id="e-min" inputmode="numeric" value="'+p.min+'" autocomplete="off"></div><p class="preview" id="e-preview" aria-live="polite"></p>';
+  var del=ui.confirmDel===id
+    ? '<span class="confirm">Silinsin mi?</span><button type="button" class="btn danger" data-act="del-yes" data-id="'+id+'">Evet, sil</button><button type="button" class="btn ghost" data-act="del-no" data-id="'+id+'">Vazgeç</button>'
+    : '<button type="button" class="btn ghost" data-act="del" data-id="'+id+'">Ürünü sil</button>';
+  return '<div class="edit"><div class="seg" role="group" aria-label="İşlem türü">'+tabs+'</div>'+f+'<div class="edit-actions"><button type="button" class="btn primary" data-act="save-edit" data-id="'+id+'">Kaydet</button>'+del+'</div><p class="msg" id="e-msg" role="status"></p></div>';
+}
+
+function rowHtml(p){
+  var st=status(p), mk=markup(p), unit=p.price-p.cost, open=ui.open===p.id;
+  var pk='good', note='';
+  if(unit<0){pk='bad';note='zararına';}
+  else if(mk!==null&&mk<10){pk='warn';note='düşük kâr';}
+  var meter=Math.min(100,Math.round(p.stock/Math.max(1,p.min*3)*100));
+  return '<article class="row st-'+st.k+'">'+
+    '<div class="c-name"><strong>'+esc(p.name)+'</strong><span class="cat">'+esc(p.cat)+'</span></div>'+
+    '<div class="c-stock"><div class="stockline"><span class="num big">'+p.stock+'</span><span class="pill '+st.k+'">'+st.t+'</span></div><div class="meter" aria-hidden="true"><i style="width:'+meter+'%"></i></div><small>'+(p.uncounted&&p.stock<=0?'raftaki sayıyı "Düzenle > Sayım" ile gir':'kritik seviye '+p.min)+'</small></div>'+
+    '<div class="c-cost" data-label="Alış"><span class="num">'+money(p.cost)+'</span></div>'+
+    '<div class="c-price" data-label="Satış"><span class="tag">'+money(p.price)+'</span>'+(p.est?'<span class="estnote">tahmini fiyat</span>':'')+'</div>'+
+    '<div class="c-profit" data-label="Birim kâr"><b class="num t-'+pk+'">'+money(unit)+'</b><small>'+(mk===null?'—':pctf(mk))+(note?' · '+note:'')+'</small></div>'+
+    '<div class="c-actions"><button type="button" class="btn primary" data-act="sell1" data-id="'+p.id+'"'+(p.stock<1?' disabled':'')+'>1 sat</button><button type="button" class="btn" data-act="toggle" data-id="'+p.id+'" aria-expanded="'+open+'">Düzenle</button></div>'+
+    (open?editHtml(p):'')+'</article>';
+}
+
+function renderStock(){
+  var el=$('stock-list');
+  if(!state.products.length){
+    el.innerHTML='<div class="empty"><span>Henüz ürün yok. İlk ürününü ekleyerek başla.</span><button type="button" class="btn primary" data-act="goto" data-tab="ekle">Ürün ekle</button></div>';
+    return;
+  }
+  var q=norm($('q').value);
+  var cf=$('catf').value;
+  var list=state.products.filter(function(p){return (!q||norm(p.name+' '+p.cat).indexOf(q)>=0)&&(!cf||p.cat===cf);});
+  var by=$('sort').value;
+  list.sort(function(a,b){
+    if(by==='low'){var ra=a.uncounted?1e9:(a.min>0?a.stock/a.min:a.stock+99), rb=b.uncounted?1e9:(b.min>0?b.stock/b.min:b.stock+99);return ra-rb||a.name.localeCompare(b.name,'tr');}
+    if(by==='margin') return (markup(b)==null?-1e9:markup(b))-(markup(a)==null?-1e9:markup(a));
+    if(by==='profit') return (b.price-b.cost)-(a.price-a.cost);
+    return a.name.localeCompare(b.name,'tr');
+  });
+  if(!list.length){el.innerHTML='<div class="empty">Aramana uyan ürün yok.</div>';return;}
+  el.innerHTML='<div class="rowhead"><span>Ürün</span><span>Stok</span><span>Alış</span><span>Satış</span><span>Birim kâr</span><span></span></div>'+list.map(rowHtml).join('');
+  updateEditPreview();
+}
+
+function renderSales(){
+  var s0=dayStart();
+  var agg={}, order=[];
+  state.sales.forEach(function(s){
+    if(s.t<s0) return;
+    if(!agg[s.name]){agg[s.name]={profit:0,units:0};order.push(s.name);}
+    agg[s.name].profit+=(s.price-s.cost)*s.qty; agg[s.name].units+=s.qty;
+  });
+  order.sort(function(a,b){return agg[b].profit-agg[a].profit;});
+  var max=0.01; order.forEach(function(n){if(agg[n].profit>max) max=agg[n].profit;});
+  $('profit-bars').innerHTML=order.length?order.map(function(n){
+    var w=Math.max(0,agg[n].profit)/max*100;
+    return '<div class="bar"><span class="bn">'+esc(n)+'</span><span class="track"><i style="width:'+w+'%"></i></span><span class="num">'+money(agg[n].profit)+'</span></div>';
+  }).join(''):'<p class="hint">Bugün henüz satış yok.</p>';
+
+  var todays=state.sales.filter(function(s){return s.t>=s0;}).sort(function(a,b){return b.t-a.t;});
+  $('sales-log').innerHTML=todays.length?todays.map(function(s){
+    var pr=(s.price-s.cost)*s.qty;
+    return '<div class="lrow"><span class="lt num">'+new Date(s.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</span><span class="ln">'+s.qty+' × '+esc(s.name)+'</span><span class="la num">'+money(s.price*s.qty)+'</span><span class="lp num '+(pr<0?'t-bad':'t-good')+'">'+(pr<0?'':'+')+money(pr)+'</span><button type="button" class="btn ghost small" data-act="undo" data-id="'+s.id+'">Geri al</button></div>';
+  }).join(''):'<p class="hint">Bugün henüz satış yok. Stok sekmesinde "1 sat" düğmesini ya da yukarıdaki formu kullan.</p>';
+
+  var sel=$('s-product'), cur=sel.value;
+  sel.innerHTML=state.products.length?state.products.map(function(p){
+    return '<option value="'+p.id+'"'+(p.stock<1?' disabled':'')+'>'+esc(p.name)+' ('+p.stock+' adet)</option>';
+  }).join(''):'<option value="">Önce ürün ekle</option>';
+  if(Array.prototype.some.call(sel.options,function(o){return o.value===cur&&!o.disabled;})) sel.value=cur;
+  updateSalePreview();
+}
+
+function updateSalePreview(){
+  var p=find($('s-product').value), q=int($('s-qty').value), el=$('s-preview');
+  el.className='preview';
+  if(!p){el.textContent='';return;}
+  if(!(q>=1)){el.textContent='Adedi tam sayı olarak yaz.';return;}
+  if(q>p.stock){el.className='preview bad';el.textContent='Stokta '+p.stock+' adet var.';return;}
+  el.textContent='Tutar '+money(q*p.price)+' · kâr '+money(q*(p.price-p.cost))+' · kalan stok '+(p.stock-q);
+}
+function updateAddPreview(){
+  var c=num($('f-cost').value), p=num($('f-price').value), q=int($('f-qty').value), el=$('f-preview');
+  el.className='preview';
+  if(!(c>0)||!(p>0)){el.textContent='';return;}
+  if(p<c){el.className='preview bad';el.textContent='Satış fiyatı alış fiyatının altında. Her satışta '+money(c-p)+' zarar edersin.';return;}
+  var t='Birim kâr '+money(p-c)+' · kâr oranı '+pctf((p-c)/c*100);
+  if(q>=1) t+=' · bu stok satılırsa '+money(q*(p-c))+' kâr';
+  el.textContent=t;
+}
+
+function updateEditPreview(){
+  var el=$('e-preview'), p=ui.open?find(ui.open):null;
+  if(!el||!p) return;
+  el.className='preview';
+  if(ui.mode==='in'){
+    var q=int($('e-qty').value), c=num($('e-cost').value);
+    if(!(q>=1)||!(c>0)){el.textContent='';return;}
+    var nc=p.stock>0?r2((p.stock*p.cost+q*c)/(p.stock+q)):r2(c), u=p.price-nc;
+    if(u<0) el.className='preview bad';
+    el.textContent='Yeni stok '+(p.stock+q)+' · ortalama maliyet '+money(nc)+' · satış '+money(p.price)+' · birim kâr '+money(u)+' ('+(nc>0?pctf(u/nc*100):'—')+')';
+  } else if(ui.mode==='price'){
+    var c2=num($('e-cost').value), pr=num($('e-price').value);
+    if(!(c2>0)||!(pr>0)){el.textContent='';return;}
+    if(pr<c2) el.className='preview bad';
+    el.textContent='Birim kâr '+money(pr-c2)+' · kâr oranı '+pctf((pr-c2)/c2*100);
+  }
+}
+function renderHistory(){
+  var h=(state.history||[]).slice().sort(function(a,b){return b.t-a.t;});
+  $('history').innerHTML=h.length?h.map(function(d){
+    return '<div class="hrow"><span class="hd"><b>'+new Date(d.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})+'</b><small>'+new Date(d.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'\'de kapatıldı'+(d.top?' · en çok kazandıran: '+esc(d.top):'')+'</small></span>'+
+      '<span class="num">'+money(d.rev)+'<small style="display:block;color:var(--muted)">ciro</small></span>'+
+      '<span class="num '+(d.profit<0?'t-bad':'t-good')+'">'+money(d.profit)+'<small style="display:block;color:var(--muted)">kâr'+(d.cost>0?' · '+pctf(d.profit/d.cost*100):'')+'</small></span>'+
+      '<span class="num">'+d.units+'<small style="display:block;color:var(--muted)">adet</small></span></div>';
+  }).join(''):'<p class="hint">Henüz kapatılmış gün yok. "Gün sonu yap" ile günü kapatınca özeti burada birikir.</p>';
+  $('btn-close-day').disabled=!state.sales.some(function(x){return x.t>=dayStart();});
+}
+function renderCatalogUi(){
+  var have={};state.products.forEach(function(p){have[norm(p.name)]=1;});
+  var missing=CATALOG.filter(function(r){return !have[norm(r[1])];}).length;
+  $('catalog-bar').hidden=missing===0;
+  $('btn-catalog').textContent='Listeyi ekle ('+missing+' ürün)';
+  var sel=$('catf'), cur=sel.value;
+  var cats=[];state.products.forEach(function(p){if(cats.indexOf(p.cat)<0) cats.push(p.cat);});
+  cats.sort(function(a,b){return a.localeCompare(b,'tr');});
+  sel.innerHTML='<option value="">Tüm kategoriler</option>'+cats.map(function(c){return '<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>';}).join('');
+  if(cats.indexOf(cur)<0) sel.value='';
+}
+function addCatalog(){
+  var have={};state.products.forEach(function(p){have[norm(p.name)]=1;});
+  var n=0;
+  CATALOG.forEach(function(r){
+    if(have[norm(r[1])]) return;
+    var price=r[2], cost=Math.round(price/1.15*2)/2;
+    state.products.push({id:uid(),name:r[1],cat:r[0],cost:cost,price:price,stock:0,min:2,est:true,uncounted:true});
+    n++;
+  });
+  return n;
+}
+function renderLists(){
+  renderCatalogUi();
+  $('names').innerHTML=state.products.map(function(p){return '<option value="'+esc(p.name)+'">';}).join('');
+  $('sample-banner').hidden=!state.sample;
+  $('btn-clear-sample').textContent=ui.confirmClear?'Emin misin? Hepsini sil':'Örnekleri sil';
+}
+function renderAll(){renderSummary();renderStock();renderSales();renderHistory();renderLists();}
+
+function setTab(name){
+  ui.tab=name;
+  ['stok','satis','ekle','ai'].forEach(function(k){
+    $('panel-'+k).hidden=(k!==name);
+    $('tab-'+k).setAttribute('aria-selected',k===name?'true':'false');
+  });
+}
+
+/* ---------- stok satırı işlemleri ---------- */
+function saveEdit(id){
+  var p=find(id); if(!p) return;
+  var msg=$('e-msg'), m=ui.mode;
+  if(m==='in'){
+    var q=int($('e-qty').value), c=num($('e-cost').value);
+    if(!(q>=1)) return setMsg(msg,'Gelen adedi tam sayı olarak yaz. Örn. 12','bad');
+    if(!(c>0)) return setMsg(msg,'Alış fiyatını yaz. Örn. 36,50','bad');
+    var b=restock(p,q,c);
+    ui.open=null; commit(); toast(p.name+': stok '+b+' → '+p.stock+', maliyet '+money(p.cost));
+  } else if(m==='count'){
+    var n=int($('e-count').value);
+    if(isNaN(n)) return setMsg(msg,'Sayıyı tam sayı olarak yaz. Örn. 8','bad');
+    var before=p.stock, d=n-before; p.stock=n; p.uncounted=false;
+    ui.open=null; commit(); toast('Sayım: '+before+' → '+n+(d===0?' (fark yok)':' ('+(d>0?'+':'')+d+')'));
+  } else {
+    var c2=num($('e-cost').value), pr=num($('e-price').value), mn=int($('e-min').value);
+    if(!(c2>0)) return setMsg(msg,'Alış fiyatını yaz.','bad');
+    if(!(pr>0)) return setMsg(msg,'Satış fiyatını yaz.','bad');
+    if(isNaN(mn)) return setMsg(msg,'Kritik seviyeyi tam sayı olarak yaz.','bad');
+    p.cost=r2(c2); p.price=r2(pr); p.min=mn; p.est=false;
+    ui.open=null; commit(); toast(p.name+' için fiyatlar güncellendi.');
+  }
+}
+
+/* ---------- yapay zekâ ---------- */
+var sample=null, dictation=null, aiState='loading', photoOk=false, photoFile=null, busy=false, ctl=null, review=null;
+var cu=function(n){return (window.claude&&window.claude.use)?window.claude.use(n):Promise.resolve(null);};
+
+function aiError(e){
+  var m=aiErrorText(e), c0=e&&e.code;
+  return (c0&&c0!=='cancelled')?m+' (kod: '+c0+')':m;
+}
+function aiErrorText(e){
+  var c=e&&e.code;
+  if(c==='not_granted') return 'Yapay zekâ kullanımına izin verilmedi. Elle giriş yine çalışır.';
+  if(c==='sampling_disabled'||c==='not_declared'||c==='capability_disabled'||c==='capability_removed') return 'Yapay zekâ bu hesapta ya da bu görünümde kullanılamıyor.';
+  if(c==='images_unavailable') return 'Bu görünümde fotoğraf gönderilemiyor. Yazarak anlatmayı dene.';
+  if(c==='image_rejected') return 'Fotoğraf okunamadı. JPEG, PNG veya WebP bir dosya seç (en çok 20 MB).';
+  if(c==='rate_limited') return 'Çok sık denendi ya da kullanım sınırına ulaşıldı. Biraz sonra tekrar dene.';
+  if(c==='session_expired') return 'Oturum süresi doldu. Sayfayı yenileyip tekrar dene.';
+  if(c==='invalid_json'||c==='empty_completion') return 'Cevap okunamadı. Daha net bir fotoğraf ya da daha kısa bir not ile yeniden dene.';
+  if(c==='refused') return 'Bu girdi işlenemedi. Farklı bir fotoğraf ya da metin dene.';
+  if(c==='cancelled') return 'Durduruldu.';
+  return 'Bir sorun oluştu. Birazdan tekrar dene.';
+}
+
+function updateAiUi(){
+  var banner=$('ai-banner');
+  if(aiState==='loading'){banner.hidden=false;banner.textContent='Yapay zekâ bağlanıyor…';}
+  else if(aiState==='off'){banner.hidden=false;banner.textContent='Yapay zekâ bu görünümde bağlanamadı. Yazılan ve sesle söylenen notlar basit kelime eşleştirmesiyle okunur. Fotoğraf analizi için sayfayı Claude içinden aç.';}
+  else if(!photoOk){banner.hidden=false;banner.textContent='Bu görünüm fotoğraf gönderimini bildirmiyor, yine de denenebilir. Olmazsa ekranda hata kodu görünür.';}
+  else banner.hidden=true;
+  var can=aiState==='on';
+  $('btn-note').disabled=busy;
+  $('btn-photo').disabled=!(can&&photoFile)||busy;
+  $('photo').disabled=!can; $('photo2').disabled=!can; $('btn-pick').disabled=!can; $('btn-cam').disabled=!can;
+  $('btn-stop').hidden=!busy;
+}
+function setBusy(b){busy=b;updateAiUi();}
+
+function handleFile(f){
+  if(!f) return;
+  if(!/^image\//.test(f.type)){$('photo-status').textContent='Lütfen bir fotoğraf seç.';$('photo-status').className='msg bad';return;}
+  photoFile=f;
+  var fr=new FileReader();
+  fr.onload=function(){var im=$('photo-prev');im.src=fr.result;im.hidden=false;$('drop-text').textContent='Başka bir fotoğraf için tıkla ya da bırak';};
+  fr.readAsDataURL(f);
+  setMsg($('photo-status'),'');
+  updateAiUi();
+}
+async function shrink(file){
+  var bmp=null;
+  try{bmp=await createImageBitmap(file);}catch(_){bmp=null;}
+  if(!bmp) return file;
+  var s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  var c=document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  var blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',0.85);});
+  return blob||file;
+}
+
+function shelfPrompt(names){
+  return 'Ekteki fotoğraf bir bakkal, market ya da tekel bayii rafının fotoğrafı. Görünen ürünleri türlerine göre say.\n'+
+  'Kurallar:\n'+
+  '- Sadece fotoğrafta gerçekten görebildiğin ürünleri say. Üst üste dizili ya da arkada kalan ürünlerde en iyi tahminini yaz ve "note" alanına "tahmin" yaz.\n'+
+  '- Ürün adı listesi: '+JSON.stringify(names)+'. Bir ürün bu listedekilerden biriyse "name" alanına listedeki adı aynen yaz. Listede yoksa fotoğrafta okuduğun adı ya da kısa bir tanımı yaz.\n'+
+  '- Okuyamadığın ya da emin olmadığın ürünü atla.\n'+
+  'Sadece şu biçimde JSON döndür: {"items":[{"name":"Süt 1 L","count":6,"note":""}]}';
+}
+function invoicePrompt(names){
+  return 'Ekteki fotoğraf bir mal alış faturası ya da irsaliyesi. Her ürün kalemini oku.\n'+
+  'Kurallar:\n'+
+  '- "qty": faturadaki adet. Koli, paket gibi bir birim yazıyorsa sayıyı olduğu gibi yaz ve "note" alanına birimi ekle.\n'+
+  '- "unitCost": birim alış fiyatı, TL, sayı olarak. KDV dahil mi hariç mi belli değilse "note" alanına "KDV?" yaz. Okunamıyorsa null.\n'+
+  '- Ürün adı listesi: '+JSON.stringify(names)+'. Eşleşen varsa listedeki adı aynen yaz.\n'+
+  '- Okuyamadığın kalemleri atla, uydurma.\n'+
+  'Sadece şu biçimde JSON döndür: {"items":[{"name":"Süt 1 L","qty":12,"unitCost":36.5,"note":""}]}';
+}
+function notePrompt(names,text){
+  return 'Bir bakkal sahibinin kısa notunu stok işlemlerine çevir.\n'+
+  'Ürün adı listesi: '+JSON.stringify(names)+'.\n'+
+  'Her işlem için:\n'+
+  '- "type": "sale" (satıldı), "in" (mal geldi ya da alındı) veya "count" (sayıldı, "şu kadar kaldı").\n'+
+  '- "name": ürün adı. Listedeki bir ürünse adı aynen yaz, değilse notta geçtiği gibi yaz.\n'+
+  '- "qty": notta söylenen sayı (tam sayı). Koli, paket, kasa gibi bir birim söylendiyse sayıyı olduğu gibi yaz ve "note" alanına birimi yaz, adede çevirmeye çalışma.\n'+
+  '- "unitCost": mal geldiyse ve birim alış fiyatı söylendiyse sayı (TL), aksi halde null.\n'+
+  'Notta olmayan hiçbir şeyi ekleme. Anlaşılmayan parçaları atla.\n'+
+  'Not: """'+text+'"""\n'+
+  'Sadece şu biçimde JSON döndür: {"actions":[{"type":"sale","name":"Süt 1 L","qty":2,"unitCost":null,"note":""}]}';
+}
+
+function coerceRows(mode,data){
+  var arr=Array.isArray(data)?data:(data&&(data.actions||data.items||data.results||data.products));
+  if(!Array.isArray(arr)) return [];
+  var out=[];
+  arr.slice(0,40).forEach(function(x){
+    if(!x||typeof x!=='object') return;
+    var name=String(x.name==null?'':x.name).trim().slice(0,80);
+    var type=mode==='shelf'?'count':mode==='invoice'?'in':String(x.type||'');
+    if(['count','in','sale'].indexOf(type)<0) return;
+    var qty=Math.round(Number(mode==='shelf'?x.count:x.qty));
+    if(!name||!isFinite(qty)||qty<0) return;
+    var c=Number(x.unitCost), cost=(isFinite(c)&&c>0)?c:null;
+    var m=findByName(name);
+    out.push({name:name,type:type,qty:qty,cost:cost,pid:m?m.id:(type==='in'?'new':'skip'),note:String(x.note||'').slice(0,80)});
+  });
+  return out;
+}
+
+var TYPE_LABEL={sale:'Satıldı','in':'Mal geldi',count:'Sayım'};
+function pidOptions(type,selected){
+  var o=state.products.map(function(p){return '<option value="'+p.id+'"'+(selected===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');
+  var nw=type==='in'?'<option value="new"'+(selected==='new'?' selected':'')+'>Yeni ürün olarak ekle</option>':'';
+  return o+nw+'<option value="skip"'+(selected==='skip'?' selected':'')+'>Atla</option>';
+}
+function renderReview(){
+  var box=$('review');
+  if(!review){box.hidden=true;return;}
+  box.hidden=false;
+  $('review-title').textContent=review.mode==='shelf'?'Raf sayımı önizlemesi':review.mode==='invoice'?'Fatura önizlemesi':'Not önizlemesi';
+  var rows=$('review-rows'), act=$('review-actions');
+  if(review.done){
+    var d=review.done;
+    $('review-hint').textContent='İşlem tamamlandı.';
+    rows.innerHTML=(d.ok.length?'<p><b>Uygulandı</b></p><ul class="reslist">'+d.ok.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'')+
+      (d.err.length?'<p style="margin-top:12px"><b>Uygulanamadı</b></p><ul class="reslist bad">'+d.err.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'')+
+      (d.skipped?'<p class="hint" style="margin-top:12px">'+d.skipped+' satır atlandı.</p>':'');
+    act.innerHTML=(d.ok.length?'<button class="btn primary" type="button" data-act="review-goto">Stoğa bak</button>':'')+'<button class="btn" type="button" data-act="review-close">Tamam</button>';
+    return;
+  }
+  $('review-hint').textContent='Yapay zekâ tahmin eder, sen kontrol edip onaylarsın. Hiçbir şey onaylamadan stoğa işlenmez.';
+  act.innerHTML='<button class="btn primary" type="button" id="btn-apply">Onayla ve uygula</button><button class="btn ghost" type="button" id="btn-discard">Vazgeç</button>';
+  if(!review.rows.length){
+    rows.innerHTML='<p class="hint">Tanınan bir ürün ya da işlem bulunamadı. '+(review.mode==='note'?'Notu daha açık yazmayı dene.':'Fotoğrafı daha yakından ve net çekmeyi dene.')+'</p>';
+    act.innerHTML='<button class="btn primary" type="button" data-act="review-close">Tamam</button>';
+    return;
+  }
+  rows.innerHTML=review.rows.map(function(r,i){
+    var typeField=review.mode==='note'
+      ?'<div class="field"><label for="r-type-'+i+'">İşlem</label><select id="r-type-'+i+'">'+['sale','in','count'].map(function(t){return '<option value="'+t+'"'+(r.type===t?' selected':'')+'>'+TYPE_LABEL[t]+'</option>';}).join('')+'</select></div>'
+      :'<div class="field"><span class="hint" style="font-weight:600;color:var(--fg)">İşlem</span><span class="r-static">'+TYPE_LABEL[r.type]+'</span></div>';
+    return '<div class="rrow" data-i="'+i+'">'+
+      '<div class="r-ai"><b>'+esc(r.name)+'</b>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</div>'+
+      typeField+
+      '<div class="field"><label for="r-pid-'+i+'">Ürün</label><select id="r-pid-'+i+'">'+pidOptions(r.type,r.pid)+'</select></div>'+
+      '<div class="field"><label for="r-qty-'+i+'">Adet</label><input id="r-qty-'+i+'" inputmode="numeric" value="'+r.qty+'" autocomplete="off"></div>'+
+      '<div class="field" id="cw-'+i+'"'+(r.type==='in'?'':' hidden')+'><label for="r-cost-'+i+'">Alış ₺</label><input id="r-cost-'+i+'" inputmode="decimal" value="'+(r.cost==null?'':inp(r.cost))+'" autocomplete="off"></div>'+
+      '<div class="field" id="pw-'+i+'"'+(r.type==='in'&&r.pid==='new'?'':' hidden')+'><label for="r-price-'+i+'">Satış ₺</label><input id="r-price-'+i+'" inputmode="decimal" value="'+(r.cost==null?'':inp(Math.round(r.cost*1.25*2)/2))+'" autocomplete="off"></div>'+
+      '<p class="r-ctx" id="r-ctx-'+i+'"></p></div>';
+  }).join('');
+  review.rows.forEach(function(_,i){ctx(i);});
+}
+function rowType(i){return review.mode==='note'?$('r-type-'+i).value:review.rows[i].type;}
+function ctx(i){
+  var el=$('r-ctx-'+i); if(!el) return;
+  var type=rowType(i), pid=$('r-pid-'+i).value, q=int($('r-qty-'+i).value);
+  el.className='r-ctx';
+  if(pid==='skip'){el.textContent='Bu satır uygulanmayacak.';return;}
+  if(pid==='new'){var nc0=num($('r-cost-'+i).value), np0=num($('r-price-'+i).value);el.textContent='Yeni ürün oluşturulur.'+(nc0>0&&np0>0?' Birim kâr '+money(np0-nc0)+' ('+pctf((np0-nc0)/nc0*100)+').':' Alış ve satış fiyatını yaz.');return;}
+  var p=find(pid);
+  if(!p||isNaN(q)){el.textContent='';return;}
+  if(type==='count'){var d=q-p.stock;el.textContent='Stok: '+p.stock+' → '+q+(d===0?' (fark yok)':' ('+(d>0?'+':'')+d+')');}
+  else if(type==='in'){
+    var cc=num($('r-cost-'+i).value);
+    var nc=cc>0?(p.stock>0?r2((p.stock*p.cost+q*cc)/(p.stock+q)):r2(cc)):p.cost, u=p.price-nc;
+    el.className='r-ctx'+(u<0?' bad':'');
+    el.textContent='Stok: '+p.stock+' → '+(p.stock+q)+' · satış fiyatı '+money(p.price)+' · birim kâr '+money(u)+' ('+(nc>0?pctf(u/nc*100):'—')+')';
+  }
+  else if(q>p.stock){el.className='r-ctx bad';el.textContent='Stokta '+p.stock+' adet var, bu satış yapılamaz.';}
+  else el.textContent='Stok: '+p.stock+' → '+(p.stock-q)+' · kâr '+money(q*(p.price-p.cost));
+}
+function applyReview(){
+  if(!review||review.done) return;
+  var ok=[], err=[], skipped=0;
+  review.rows.forEach(function(r,i){
+    var pid=$('r-pid-'+i).value, type=rowType(i);
+    if(pid==='skip'){skipped++;return;}
+    var qty=int($('r-qty-'+i).value);
+    var cRaw=$('r-cost-'+i).value.trim();
+    var c=cRaw===''?null:num(cRaw);
+    if(isNaN(qty)){err.push(r.name+': adet geçersiz');return;}
+    if(type==='in'&&cRaw!==''&&!(c>0)){err.push(r.name+': alış fiyatı geçersiz');return;}
+    if(pid==='new'){
+      if(type!=='in'){err.push(r.name+': yeni ürün yalnızca mal girişinde eklenir');return;}
+      if(!(qty>=1)||!(c>0)){err.push(r.name+': yeni ürün için adet ve alış fiyatı gerekli');return;}
+      var ex=findExact(r.name);
+      if(ex){var b0=restock(ex,qty,c);ok.push(ex.name+': stok '+b0+' → '+ex.stock);return;}
+      var pr=num($('r-price-'+i).value);
+      state.products.push({id:uid(),name:r.name,cat:'Diğer',cost:r2(c),price:pr>0?r2(pr):Math.round(c*1.25*2)/2,stock:qty,min:Math.max(3,Math.round(qty/3))});
+      ok.push(r.name+': yeni ürün eklendi, '+qty+' adet');
+      return;
+    }
+    var p=find(pid);
+    if(!p){err.push(r.name+': ürün bulunamadı');return;}
+    if(type==='count'){var b=p.stock;p.stock=qty;p.uncounted=false;ok.push(p.name+': sayım '+b+' → '+qty);}
+    else if(type==='in'){
+      if(!(qty>=1)){err.push(p.name+': adet 1 veya daha büyük olmalı');return;}
+      var b2=restock(p,qty,c>0?c:p.cost);ok.push(p.name+': stok '+b2+' → '+p.stock);
+    } else {
+      var res=sell(p.id,qty);
+      if(res.ok) ok.push(p.name+': '+qty+' adet satıldı'); else err.push(p.name+': '+res.err);
+    }
+  });
+  if(ok.length) commit();
+  if(review.mode==='note'&&ok.length) $('note').value='';
+  review.done={ok:ok,err:err,skipped:skipped};
+  renderReview();
+}
+
+async function runPhoto(){
+  if(!sample||!photoFile||busy) return;
+  var mode=document.querySelector('input[name=aimode]:checked').value;
+  var names=state.products.map(function(p){return p.name;});
+  var st=$('photo-status');
+  setMsg(st,'Fotoğraf okunuyor. Bu 10-60 saniye sürebilir.');
+  ctl=new AbortController(); setBusy(true);
+  try{
+    var img=await shrink(photoFile);
+    var data=await sample.json(mode==='shelf'?shelfPrompt(names):invoicePrompt(names),{images:[img],signal:ctl.signal});
+    review={mode:mode,rows:coerceRows(mode,data),done:null};
+    setMsg(st,review.rows.length?'Önizleme yukarıda hazır. Kontrol edip "Onayla ve uygula"ya bas.':'');
+    renderReview();
+    $('review').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    console.error(e);
+    setMsg(st,aiError(e),e&&e.code==='cancelled'?'':'bad');
+  }finally{setBusy(false);}
+}
+var NUMW={'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50};
+function localType(low){
+  if(/(^|\s)sat/.test(low)||/gitti/.test(low)) return 'sale';
+  if(/(geldi|geldim|aldım|alındı|girdi|eklendi|mal girişi|stoğa)/.test(low)) return 'in';
+  if(/(kaldı|kalan|sayım|saydım|stokta)/.test(low)) return 'count';
+  return null;
+}
+function localParse(text){
+  var parts=String(text).split(/\.(?!\d)|[;\n]+|,(?!\d)|\s+ve\s+/i).map(function(x){return x.trim();}).filter(Boolean);
+  var info=parts.map(function(cl){
+    var low=cl.toLocaleLowerCase('tr-TR'), cost=null, rest=low;
+    var m=low.match(/(?:alış(?:ı|ında|ıyla)?|maliyet(?:i)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/)||low.match(/(\d+(?:[.,]\d+)?)\s*(?:tl|lira|₺)/);
+    if(m){cost=num(m[1]);rest=low.replace(m[0],' ');}
+    var type=localType(low);
+    if(!type&&cost>0) type='in';
+    return {cl:cl,rest:rest,cost:cost,type:type};
+  });
+  var i, carry=null;
+  for(i=info.length-1;i>=0;i--){if(info[i].type) carry=info[i].type; else info[i].type=carry;}
+  carry=null;
+  for(i=0;i<info.length;i++){if(info[i].type) carry=info[i].type; else info[i].type=carry;}
+  var out=[];
+  info.forEach(function(x){
+    if(!x.type) return;
+    var qty=null, qm=x.rest.match(/(\d+)/);
+    if(qm) qty=parseInt(qm[1],10);
+    else Object.keys(NUMW).some(function(w){if(new RegExp('(^|\\s)'+w+'(\\s|$)').test(x.rest)){qty=NUMW[w];return true;}return false;});
+    if(qty==null){
+      var lastRow=out[out.length-1];
+      if(x.cost>0&&lastRow&&lastRow.type==='in'&&lastRow.cost==null) lastRow.cost=x.cost;
+      return;
+    }
+    var nc=norm(x.cl), best=null, bs=0;
+    state.products.forEach(function(p){
+      var sc=0;
+      norm(p.name).split(' ').forEach(function(t){if(t.length>=3&&/[a-z]/.test(t)&&nc.indexOf(t)>=0) sc++;});
+      if(sc>bs){bs=sc;best=p;}
+    });
+    out.push({name:best?best.name:x.cl.slice(0,60),type:x.type,qty:qty,cost:(x.type==='in'&&x.cost>0)?x.cost:null,pid:best?best.id:(x.type==='in'?'new':'skip'),note:'kelime eşleştirme'});
+  });
+  return out;
+}
+async function runNote(){
+  if(busy) return;
+  var text=$('note').value.trim().slice(0,2000), st=$('note-status');
+  if(!text) return setMsg(st,'Önce bir not yaz ya da sesle söyle.','bad');
+  var names=state.products.map(function(p){return p.name;});
+  var rows=null, aiMsg='', usedLocal=false;
+  if(sample){
+    setMsg(st,'Not okunuyor…');
+    ctl=new AbortController(); setBusy(true);
+    try{
+      var data=await sample.json(notePrompt(names,text),{modelTier:'quick',signal:ctl.signal});
+      rows=coerceRows('note',data);
+    }catch(e){
+      console.error(e);
+      if(e&&e.code==='cancelled'){setBusy(false);setMsg(st,'Durduruldu.');return;}
+      aiMsg=aiError(e);
+    }
+    setBusy(false);
+  } else aiMsg='Yapay zekâ bağlanamadı.';
+  if(!rows||!rows.length){
+    var lr=localParse(text);
+    if(lr.length){rows=lr;usedLocal=true;}
+  }
+  if(!rows||!rows.length){
+    setMsg(st,aiMsg||'Notta işlem bulunamadı. Örn: "2 süt satıldı" ya da "12 süt geldi, alışı 36".','bad');
+    return;
+  }
+  review={mode:'note',rows:rows,done:null};
+  setMsg(st,(usedLocal?'Basit kelime eşleştirmesiyle okundu'+(aiMsg?' ('+aiMsg+')':'')+'. ':'')+'Önizleme yukarıda hazır. Kontrol edip "Onayla ve uygula"ya bas.');
+  renderReview();
+  $('review').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function initCaps(){
+  try{sample=await cu('sample');}catch(_){sample=null;}
+  if(sample){
+    try{var lim=await sample.limits();photoOk=!!(lim&&lim.images);}catch(_){photoOk=false;}
+    aiState='on';
+  } else aiState='off';
+  updateAiUi();
+  try{dictation=await cu('dictation');}catch(_){dictation=null;}
+  if(dictation){
+    $('btn-mic').hidden=false;
+    dictation.onPartial(function(e){$('partial').textContent=e.text?e.text:'';});
+    dictation.onFinal(function(e){
+      var n=$('note');
+      n.value=n.value?n.value+e.text:e.text.replace(/^\s+/,'');
+      $('partial').textContent='';
+    });
+    dictation.onState(function(e){
+      var on=e.state!=='idle';
+      $('mic-label').textContent=e.state==='listening'?'Dinliyor, durdurmak için dokun':on?'Başlıyor…':'Sesle söyle';
+      if(e.state==='idle'){
+        $('partial').textContent='';
+        if(e.reason==='not_granted') setMsg($('note-status'),'Mikrofon izni verilmedi. Yazarak devam edebilirsin.','bad');
+        else if(e.reason==='unavailable') setMsg($('note-status'),'Bu hesapta sesle yazma kullanılamıyor.','bad');
+        else if(e.reason==='rate_limited') setMsg($('note-status'),'Sesle yazma şu an meşgul, biraz sonra tekrar dene.','bad');
+        else if(e.reason==='upstream_error') setMsg($('note-status'),'Sesle yazma bir sorunla karşılaştı. Yazarak devam edebilirsin.','bad');
+      }
+    });
+  }
+}
+
+/* ---------- olaylar ---------- */
+function init(){
+  $('f-cat').innerHTML=CATS.map(function(c){return '<option>'+c+'</option>';}).join('');
+  $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+
+  document.querySelector('.tabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab);
+  });
+  $('q').addEventListener('input',renderStock);
+  $('sort').addEventListener('change',renderStock);
+  $('catf').addEventListener('change',renderStock);
+  var randTimer;
+  $('btn-randstock').addEventListener('click',function(){
+    var btn=$('btn-randstock'), hint=$('rand-hint');
+    if(!state.products.length){toast('Önce ürün ekle.');return;}
+    if(!ui.confirmRand){
+      ui.confirmRand=true;
+      btn.textContent='Emin misin? Mevcut stoklar değişir';
+      hint.textContent='Onaylamak için tekrar bas.';
+      clearTimeout(randTimer);
+      randTimer=setTimeout(function(){ui.confirmRand=false;btn.textContent='Demo için rastgele stok ver';hint.textContent='Tüm ürünlere rastgele stok yazar. Sunum için.';},4000);
+      return;
+    }
+    ui.confirmRand=false; clearTimeout(randTimer);
+    btn.textContent='Demo için rastgele stok ver'; hint.textContent='Tüm ürünlere rastgele stok yazar. Sunum için.';
+    var ri=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
+    state.products.forEach(function(p){
+      p.min=ri(4,10);
+      var r=Math.random();
+      if(r<0.06) p.stock=0;
+      else if(r<0.20) p.stock=ri(1,p.min);
+      else p.stock=p.min+ri(3,30);
+      p.uncounted=false;
+    });
+    ui.open=null; commit();
+    var low=state.products.filter(function(p){return p.stock<=p.min;}).length;
+    toast(state.products.length+' ürüne rastgele stok verildi. '+low+' ürün azalıyor ya da bitti.');
+  });
+  $('btn-catalog').addEventListener('click',function(){
+    var n=addCatalog(); state.sample=state.sample; commit();
+    toast(n+' ürün eklendi. Fiyatlar tahmindir, "Düzenle > Fiyat" ile kendi fiyatını yaz.');
+  });
+
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-act]'); if(!t) return;
+    var act=t.dataset.act, id=t.dataset.id;
+    if(act==='sell1'){
+      var r=sell(id,1);
+      if(!r.ok){toast(r.err);return;}
+      commit(); toast(r.p.name+' satıldı · kâr '+money(r.p.price-r.p.cost),{undo:r.sale.id});
+    } else if(act==='toggle'){
+      ui.open=ui.open===id?null:id; ui.mode='in'; ui.confirmDel=null; renderStock();
+    } else if(act==='mode'){
+      ui.mode=t.dataset.mode; renderStock();
+    } else if(act==='save-edit'){
+      saveEdit(id);
+    } else if(act==='del'){
+      ui.confirmDel=id; renderStock();
+    } else if(act==='del-no'){
+      ui.confirmDel=null; renderStock();
+    } else if(act==='del-yes'){
+      var p=find(id); state.products=state.products.filter(function(x){return x.id!==id;});
+      ui.open=null; ui.confirmDel=null; commit(); toast((p?p.name:'Ürün')+' silindi.');
+    } else if(act==='undo'){
+      undoSale(id);
+    } else if(act==='goto'){
+      setTab(t.dataset.tab);
+    } else if(act==='review-close'){
+      review=null; renderReview();
+    } else if(act==='review-goto'){
+      review=null; renderReview(); setTab('stok');
+    }
+  });
+
+  document.addEventListener('input',function(e){var id=e.target&&e.target.id;if(id==='e-qty'||id==='e-cost'||id==='e-price') updateEditPreview();});
+  var cb=$('close-banner');
+  function hideClose(){cb.hidden=true;cb.innerHTML='';}
+  $('btn-close-day').addEventListener('click',function(){
+    var st=dayStats(dayStart());
+    if(!st.units){toast('Kapatılacak satış yok.');return;}
+    cb.hidden=false;
+    cb.innerHTML='<span><b>Gün kapatılsın mı?</b> Ciro '+money(st.rev)+', kâr '+money(st.profit)+', '+st.units+' adet. Bunlar sıfırlanır ve geçmişe kaydedilir. Stok değişmez.</span><span class="actions"><button class="btn primary" type="button" id="btn-close-yes">Evet, günü kapat</button><button class="btn ghost" type="button" id="btn-close-no">Vazgeç</button></span>';
+    $('btn-close-yes').addEventListener('click',function(){
+      var s2=dayStats(dayStart()), now=Date.now();
+      state.history=(state.history||[]).concat([{id:uid(),t:now,rev:s2.rev,cost:s2.cost,profit:s2.profit,units:s2.units,top:s2.top}]);
+      state.dayStart=now; state.sample=state.sample;
+      hideClose(); commit();
+      toast('Gün kapatıldı. Kâr '+money(s2.profit)+' olarak kaydedildi.');
+    });
+    $('btn-close-no').addEventListener('click',hideClose);
+    cb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('btn-clear-sample').addEventListener('click',function(){
+    if(!ui.confirmClear){
+      ui.confirmClear=true; renderLists();
+      setTimeout(function(){ui.confirmClear=false;renderLists();},4000);
+      return;
+    }
+    state={products:[],sales:[],history:[],sample:false}; ui.confirmClear=false; ui.open=null;
+    commit(); toast('Örnekler silindi. Şimdi kendi ürünlerini ekleyebilirsin.'); setTab('ekle');
+  });
+
+  $('sale-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var id=$('s-product').value, q=int($('s-qty').value), msg=$('s-msg');
+    if(!id) return setMsg(msg,'Önce bir ürün seç.','bad');
+    if(!(q>=1)) return setMsg(msg,'Adedi tam sayı olarak yaz. Örn. 2','bad');
+    var r=sell(id,q);
+    if(!r.ok) return setMsg(msg,r.err,'bad');
+    $('s-qty').value='1'; setMsg(msg,'');
+    commit(); toast(q+' × '+r.p.name+' satıldı · kâr '+money(q*(r.p.price-r.p.cost)),{undo:r.sale.id});
+  });
+  $('s-product').addEventListener('change',updateSalePreview);
+  $('s-qty').addEventListener('input',updateSalePreview);
+
+  ['f-cost','f-price','f-qty'].forEach(function(k){$(k).addEventListener('input',updateAddPreview);});
+  $('add-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var msg=$('f-msg');
+    var name=$('f-name').value.trim(), cost=num($('f-cost').value), price=num($('f-price').value);
+    var qRaw=$('f-qty').value.trim(), mRaw=$('f-min').value.trim();
+    var qty=qRaw===''?0:int(qRaw), min=mRaw===''?5:int(mRaw);
+    if(!name) return setMsg(msg,'Ürün adını yaz.','bad');
+    if(!(cost>0)) return setMsg(msg,'Alış fiyatını yaz. Örn. 36,50','bad');
+    if(!(price>0)) return setMsg(msg,'Satış fiyatını yaz. Örn. 44','bad');
+    if(isNaN(qty)) return setMsg(msg,'Stoğu tam sayı olarak yaz. Örn. 12','bad');
+    if(isNaN(min)) return setMsg(msg,'Kritik seviyeyi tam sayı olarak yaz. Örn. 5','bad');
+    var ex=findExact(name), text;
+    if(ex){
+      var b=qty>=1?restock(ex,qty,cost):ex.stock;
+      ex.price=r2(price); ex.min=min;
+      text=ex.name+' zaten vardı. Stok '+b+' → '+ex.stock+', maliyet '+money(ex.cost)+'.';
+    } else {
+      state.products.push({id:uid(),name:name,cat:$('f-cat').value,cost:r2(cost),price:r2(price),stock:qty,min:min});
+      text=name+' eklendi.';
+    }
+    ['f-name','f-cost','f-price','f-qty','f-min'].forEach(function(k){$(k).value='';});
+    $('f-preview').textContent='';
+    commit(); setMsg(msg,text,'good'); toast(text); $('f-name').focus();
+  });
+
+  document.querySelectorAll('input[name=aimode]').forEach(function(r){
+    r.addEventListener('change',function(){
+      $('mode-hint').textContent=r.value==='shelf'
+        ?'Raftaki ürünler sayılır ve stokla karşılaştırılır.'
+        :'Faturadaki kalemler, adetler ve alış fiyatları okunur. Onaylarsan stoğa eklenir.';
+    });
+  });
+  $('photo').addEventListener('change',function(e){handleFile(e.target.files&&e.target.files[0]);});
+  $('photo2').addEventListener('change',function(e){handleFile(e.target.files&&e.target.files[0]);});
+  $('btn-pick').addEventListener('click',function(){$('photo').click();});
+  $('btn-cam').addEventListener('click',function(){$('photo2').click();});
+  var drop=$('drop');
+  ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over');});});
+  ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over');});});
+  drop.addEventListener('drop',function(e){if(aiState==='on') handleFile(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);});
+  $('btn-photo').addEventListener('click',runPhoto);
+  $('btn-note').addEventListener('click',runNote);
+  $('btn-stop').addEventListener('click',function(){if(ctl) ctl.abort();});
+  $('btn-mic').addEventListener('click',function(){
+    if(!dictation) return;
+    if(dictation.active()){dictation.stop().catch(function(){});return;}
+    dictation.start({language:'tr'}).catch(function(err){
+      var c=err&&err.code;
+      if(c==='unavailable') setMsg($('note-status'),'Türkçe sesle yazma bu tarayıcıda yok. Yazarak devam edebilirsin.','bad');
+      else if(c==='not_granted') setMsg($('note-status'),'Mikrofon izni verilmedi. Yazarak devam edebilirsin.','bad');
+    });
+  });
+
+  var rr=$('review-rows');
+  rr.addEventListener('input',function(e){var row=e.target.closest('.rrow');if(row) ctx(+row.dataset.i);});
+  rr.addEventListener('change',function(e){
+    var row=e.target.closest('.rrow'); if(!row) return;
+    var i=+row.dataset.i;
+    if(e.target.id==='r-type-'+i){
+      var type=e.target.value, sel=$('r-pid-'+i), want=sel.value;
+      if(type!=='in'&&want==='new') want='skip';
+      sel.innerHTML=pidOptions(type,want); sel.value=want;
+      $('cw-'+i).hidden=(type!=='in');
+    }
+    $('pw-'+i).hidden=!(rowType(i)==='in'&&$('r-pid-'+i).value==='new');
+    ctx(i);
+  });
+  $('review').addEventListener('click',function(e){
+    if(e.target.id==='btn-apply') applyReview();
+    else if(e.target.id==='btn-discard'){review=null;renderReview();}
+  });
+
+  renderAll(); save(); updateAiUi(); initCaps();
+  if(purgedCount>0) toast(purgedCount+' alkollü ya da zararlı ürün listeden silindi.');
+}
+init();
+})();
+</script>
+
+</body></html>
